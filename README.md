@@ -12,7 +12,7 @@ A lightweight, Chromium-powered web browser built with Python and PyQt6-WebEngin
 ## Quick Start
 ```bash
 git clone https://github.com
-cd eternal-browser
+cd Eternal-browser
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 ./venv/bin/python eternal.py
