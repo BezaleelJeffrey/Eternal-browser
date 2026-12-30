@@ -123,7 +123,7 @@ class EternalBrowser(QMainWindow):
         if u == "about:home":
             self.url_bar.setText("")
             return
-        if "google." in q.host().lower() and q.path() in ("", "/", "/webhp") and not q.hasQuery():
+        if q.host().lower() in ("www.google.com", "google.com") and q.path() in ("", "/", "/webhp") and not q.hasQuery():
             self.home()
             return
         elif "google." in q.host().lower() and q.path() == "/search":
