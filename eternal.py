@@ -137,7 +137,7 @@ class EternalBrowser(QMainWindow):
         v.loadStarted.connect(lambda x=v: (self.pbar.setValue(10), self.pbar.show()) if x == self.cur() else None)
         v.loadProgress.connect(lambda p, x=v: self.pbar.setValue(p) if x == self.cur() else None)
         v.loadFinished.connect(lambda ok, x=v: self.pbar.hide() if x == self.cur() else None)
-        v.titleChanged.connect(lambda t, x=v: self.tabs.setTabText(self.tabs.indexOf(x), t[:18] if t else "Eternal Home"))
+        v.titleChanged.connect(lambda t, x=v: self.tabs.setTabText(self.tabs.indexOf(x), (t.replace(" - Google Search", "").replace("Google", "Eternal")[:18]) if t else "Eternal Home"))
         v.setUrl(QUrl(url)) if url else v.setHtml(HOME_HTML, QUrl("about:home"))
 
     def close_tab(self, i):
