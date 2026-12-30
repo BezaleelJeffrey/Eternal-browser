@@ -5,7 +5,6 @@
     if (document.title.includes('Google')) {
       document.title = document.title.replace(/\s*-\s*Google Search/gi, ' — Eternal').replace(/^Google$/i, 'Eternal');
     }
-    // Remove corner logo links & SVGs via JS without breaking the search box flex layout
     document.querySelectorAll('a#logo, .logo a, header a[href*="webhp"], header a[href*="/?"]').forEach(el => {
       el.style.setProperty('display', 'none', 'important');
     });
@@ -27,40 +26,46 @@
           --mXZkqc: rgba(254, 240, 138, 0.2) !important;
         }
         html, body, #main, #cnt, #rcnt, #center_col, #rhs, #appbar, #top_nav,
-        .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff, .sBbKle {
+        .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff, .sBbKle, .o3j99 {
           background: #071024 !important;
           background-color: #071024 !important;
           color: #fefce8 !important;
         }
-        /* Hide Google Logos, Doodles, Promo Popups & Footer */
+        /* Hide ALL Google Logos, Top Links (About/Store), Language Bar & Footer */
         #logo, .logo, a#logo, img[alt="Google"], svg[aria-label="Google"],
-        .k1zIA, .rSk4se, .jfN4p, #gb, #fbar, #footcnt,
+        .k1zIA, .rSk4se, .jfN4p, .o3j99.LLD4me, .o3j99.n1xJcf, .o3j99.qarstb,
+        .o3j99.c93Gbe, #SIvCob, #gb, #fbar, #footcnt, footer,
         [id*="taw"], [id*="bottomads"], [aria-label="Ads"], [role="dialog"] {
           display: none !important;
         }
-        /* Keep Search Form Flex Alignment Intact */
+        /* Center ETERNAL Logo Cleanly Above the Search Bar */
         form[role="search"] {
           display: flex !important;
+          flex-direction: column !important;
           align-items: center !important;
+          width: 100% !important;
         }
         form[role="search"]::before {
           content: "ETERNAL";
+          display: block;
           font-weight: 800;
-          letter-spacing: 5px;
-          font-size: 16px;
+          letter-spacing: 8px;
+          font-size: 36px;
           background: linear-gradient(135deg, #fefce8, #fde047);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
-          margin-right: 18px;
-          white-space: nowrap;
+          margin-bottom: 24px;
+          text-align: center;
         }
-        /* Clean Pill Typing Bar (Without Breaking Inner Buttons) */
+        /* Clean Centered Search Pill */
         .RNNXgb {
           background: #0f2042 !important;
           border: 1px solid rgba(254, 240, 138, 0.45) !important;
-          border-radius: 24px !important;
-          box-shadow: none !important;
-          padding: 2px 12px !important;
+          border-radius: 26px !important;
+          box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35) !important;
+          padding: 4px 14px !important;
+          width: 100% !important;
+          max-width: 584px !important;
         }
         .RNNXgb div, .SDkEP, .a4bIc {
           background: transparent !important;
@@ -73,12 +78,37 @@
           caret-color: #fef08a !important;
           font-size: 15px !important;
         }
-        /* Search Bar Icons (Clear X, Mic, Lens, Magnifying Glass) */
         .RNNXgb svg, .RNNXgb path {
           fill: #fef08a !important;
           color: #fef08a !important;
         }
-        /* Filter Buttons Under Search Bar (All, Images, Videos, News, Tools) */
+        /* Fix White Pill Buttons Under Search Bar (Google Search / I'm Feeling Lucky) */
+        .FPdoLc, .lJ9FBc, center {
+          display: flex !important;
+          justify-content: center !important;
+          gap: 12px !important;
+          margin-top: 16px !important;
+        }
+        .FPdoLc input[type="submit"], .lJ9FBc input[type="submit"],
+        input[name="btnK"], input[name="btnI"], button[type="submit"] {
+          background: #0f2042 !important;
+          background-color: #0f2042 !important;
+          color: #fefce8 !important;
+          border: 1px solid rgba(254, 240, 138, 0.3) !important;
+          border-radius: 20px !important;
+          padding: 8px 20px !important;
+          font-size: 13px !important;
+          font-weight: 600 !important;
+          cursor: pointer !important;
+          box-shadow: none !important;
+        }
+        .FPdoLc input[type="submit"]:hover, .lJ9FBc input[type="submit"]:hover,
+        input[name="btnK"]:hover, input[name="btnI"]:hover {
+          background: #183063 !important;
+          border-color: #fef08a !important;
+          color: #fef08a !important;
+        }
+        /* Filter Tabs on Search Results Page (All, Images, Videos, News) */
         #hdtb-msb, [role="navigation"] [role="list"], .IUOThf {
           background: #071024 !important;
           border-bottom: 1px solid rgba(254, 240, 138, 0.14) !important;
