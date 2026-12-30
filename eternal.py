@@ -1,4 +1,5 @@
 import os, sys, glob, html, threading, urllib.parse
+from googlesearch import search as gsearch
 from ddgs import DDGS
 from PyQt6.QtCore import QUrl, pyqtSignal, QObject
 from PyQt6.QtGui import QShortcut, QKeySequence
@@ -82,11 +83,18 @@ THEME = 'QMainWindow{background:#071024}QToolBar{background:#0b1730;border-botto
 class SearchWorker(QObject):
     finished = pyqtSignal(object, str, list)
     def run(self, view, query):
+        res = []
         try:
-            with DDGS() as ddgs:
-                res = list(ddgs.text(query, max_results=12))
+            for item in gsearch(query, num_results=12, advanced=True):
+                res.append({"title": item.title, "href": item.url, "body": item.description})
         except Exception:
-            res = []
+            pass
+        if not res:
+            try:
+                with DDGS() as ddgs:
+                    res = list(ddgs.text(query, max_results=12))
+            except Exception:
+                res = []
         self.finished.emit(view, query, res)
 
 class EternalBrowser(QMainWindow):
