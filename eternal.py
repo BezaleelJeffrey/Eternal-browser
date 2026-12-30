@@ -28,7 +28,7 @@ input:focus{border-color:#fef08a}
 <div class="top"><a class="signin" href="https://google.com">Sign in</a></div>
 <div class="logo">ETERNAL</div>
 <div class="sub">Chromium Engine • Private • Lightweight</div>
-<form action="eternal://search" method="GET"><input type="text" name="q" placeholder="Search the web or enter URL above..." autofocus autocomplete="off"></form>
+<form action="https://google.com" method="GET"><input type="text" name="q" placeholder="Search the web or enter URL above..." autofocus autocomplete="off"></form>
 <div class="actions">
   <a class="chip" href="https://chatgpt.com">AI Assistant</a>
   <a class="chip" href="https://google.com">Translator</a>
@@ -70,7 +70,7 @@ button:hover{{background:#1d3b75;border-color:#fef08a}}
 </style></head><body>
 <div class="header">
   <a class="brand" href="about:home">ETERNAL</a>
-  <form action="eternal://search" method="GET">
+  <form action="https://google.com" method="GET">
     <input type="text" name="q" value="{q_esc}" placeholder="Search..." autocomplete="off">
     <button type="submit">Search</button>
   </form>
@@ -218,10 +218,8 @@ class EternalBrowser(QMainWindow):
             self.load_ext(True)
             self.home()
             return
-        if u.startswith("eternal://search"):
+        if q.host().lower() in ("www.google.com", "google.com"):
             term = urllib.parse.parse_qs(q.query()).get("q", [""])[0]
-            if term and self.cur().url().toString() != u:
-                self.run_native_search(self.cur(), term)
             self.url_bar.setText(f"eternal://search?q={term}" if term else "eternal://search")
             return
         self.url_bar.setText("" if u == "about:home" else u)
@@ -259,7 +257,7 @@ class EternalBrowser(QMainWindow):
         elif "." in t and " " not in t:
             self.cur().setUrl(QUrl(f"https://{t}"))
         else:
-            self.run_native_search(self.cur(), t)
+            self.cur().setUrl(QUrl(f"https://google.com{urllib.parse.quote(t)}"))
 
     def translate(self, name):
         c = self.langs.get(name)
