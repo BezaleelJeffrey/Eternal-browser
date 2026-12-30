@@ -1,16 +1,12 @@
 (function() {
-  const host = window.location.hostname;
-  if (!host.includes('google.')) return;
-
-  // If on bare Google homepage without a search query, redirect to clean Eternal Home
-  if ((window.location.pathname === '/' || window.location.pathname === '/webhp') && !window.location.search.includes('q=')) {
-    window.location.replace('about:home');
+  // ONLY apply custom skin on Google Search results pages — NEVER on https://google.com
+  if (window.location.hostname !== 'www.google.com' || !window.location.pathname.startsWith('/search')) {
     return;
   }
 
   const cleanTitle = () => {
     if (document.title.includes('Google')) {
-      document.title = document.title.replace(/\s*-\s*Google Search/gi, ' — Eternal').replace(/^Google$/i, 'Eternal');
+      document.title = document.title.replace(/\s*-\s*Google Search/gi, ' — Eternal');
     }
   };
 
@@ -35,13 +31,11 @@
           background-color: #071024 !important;
           color: #fefce8 !important;
         }
-        /* Hide Google Logos, Doodles, Promo Popups & Footer */
         #logo, .logo, a#logo, img[alt="Google"], svg[aria-label="Google"],
         .k1zIA, .rSk4se, .jfN4p, #gb, #fbar, #footcnt, footer,
         [id*="taw"], [id*="bottomads"], [aria-label="Ads"], [role="dialog"] {
           display: none !important;
         }
-        /* ETERNAL Brand Header */
         form[role="search"] {
           display: flex !important;
           align-items: center !important;
@@ -57,7 +51,6 @@
           margin-right: 18px;
           white-space: nowrap;
         }
-        /* Search Input Pill */
         .RNNXgb {
           background: #0f2042 !important;
           border: 1px solid rgba(254, 240, 138, 0.45) !important;
@@ -80,7 +73,6 @@
           fill: #fef08a !important;
           color: #fef08a !important;
         }
-        /* Force EVERY Button, Pill & Tab to Dark Blue with Bright Text */
         button, input[type="submit"], input[type="button"], [role="button"],
         g-raised-button, #hdtb-msb a, [role="navigation"] a, .nPDzT {
           background: #0f2042 !important;
@@ -94,7 +86,6 @@
           border-color: #fef08a !important;
           color: #fef08a !important;
         }
-        /* Result Cards & AI Overview */
         .g, .MjjYud, .hlcw0c, .ULSxyf, .kp-blk, .osrp-blk, [data-attrid],
         [jsname="N760b"], .related-question-pair {
           background: #0b1730 !important;
