@@ -28,11 +28,17 @@
           background-color: #071024 !important;
           color: #fefce8 !important;
         }
-        /* Hide Google Logos, Doodles, Promo Popups & Footer */
-        #logo, .logo, a[title="Go to Google Home"], img[alt="Google"],
-        svg[aria-label="Google"], .k1zIA, .rSk4se, #gb, #fbar, #footcnt,
+        /* Aggressively hide ALL Google corner logos, SVGs, doodles & banners */
+        #logo, .logo, a#logo, a.logo, a[title*="Google"], a[aria-label*="Google"],
+        img[alt*="Google"], svg[aria-label*="Google"], .k1zIA, .rSk4se, .jfN4p,
+        .o3j99.LLD4me, .o3j99.n1xJcf, form[role="search"] > div > a,
+        header a[href*="webhp"], header a[href*="/?"], #gb, #fbar, #footcnt,
         [id*="taw"], [id*="bottomads"], [aria-label="Ads"], [role="dialog"] {
           display: none !important;
+          visibility: hidden !important;
+          width: 0 !important;
+          height: 0 !important;
+          overflow: hidden !important;
         }
         /* ETERNAL Brand Header */
         form[role="search"]::before {
@@ -70,21 +76,15 @@
           padding: 12px 16px !important;
           margin-bottom: 12px !important;
         }
-        /* All Headings & Result Titles in Bright Warm Yellow */
         h1, h2, h3, h3 span, a h3, .LC20lb, strong, b {
           color: #fef08a !important;
           font-weight: 700 !important;
         }
-        /* Body Text & Snippets in Bright Whitish-Yellow */
         p, span, div, li, em, .VwiC3b, .yXK7lf {
           color: #fefce8 !important;
         }
-        /* Links & URLs */
         cite, a, a span {
           color: #93c5fd !important;
-        }
-        a:hover h3, a:hover .LC20lb {
-          text-decoration: underline !important;
         }
       `;
       (document.head || document.documentElement).appendChild(skin);
@@ -96,7 +96,6 @@
   } else {
     applySkin();
   }
-  // Keep tab title clean when Google updates it dynamically
   const titleEl = document.querySelector('title');
   if (titleEl) {
     new MutationObserver(cleanTitle).observe(titleEl, { childList: true });
