@@ -174,6 +174,10 @@ class EternalBrowser(QMainWindow):
 
     def update_bar(self, q):
         u = q.toString()
+        if "https://google.com" in q.host().lower():
+            self.profile.setHttpUserAgent("Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0")
+        else:
+            self.profile.setHttpUserAgent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
         if u == "eternal://extensions":
             self.load_ext(True)
             self.home()
