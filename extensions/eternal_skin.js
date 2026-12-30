@@ -1,12 +1,10 @@
 (function() {
-  // ONLY apply custom skin on Google Search results pages — NEVER on https://google.com
-  if (window.location.hostname !== 'www.google.com' || !window.location.pathname.startsWith('/search')) {
-    return;
-  }
+  // Apply skin to www.google.com (homepage + search), while leaving https://google.com untouched
+  if (window.location.hostname !== 'www.google.com') return;
 
   const cleanTitle = () => {
     if (document.title.includes('Google')) {
-      document.title = document.title.replace(/\s*-\s*Google Search/gi, ' — Eternal');
+      document.title = document.title.replace(/\s*-\s*Google Search/gi, ' — Eternal').replace(/^Google$/i, 'Eternal');
     }
   };
 
@@ -26,37 +24,45 @@
           --mXZkqc: rgba(254, 240, 138, 0.2) !important;
         }
         html, body, #main, #cnt, #rcnt, #center_col, #rhs, #appbar, #top_nav,
-        .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff {
+        .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff, .o3j99 {
           background: #071024 !important;
           background-color: #071024 !important;
           color: #fefce8 !important;
         }
+        /* Hide Google Logos, Doodles, Promo Popups & Footer */
         #logo, .logo, a#logo, img[alt="Google"], svg[aria-label="Google"],
-        .k1zIA, .rSk4se, .jfN4p, #gb, #fbar, #footcnt, footer,
+        .k1zIA, .rSk4se, .jfN4p, #SIvCob, #gb, #fbar, #footcnt, footer,
         [id*="taw"], [id*="bottomads"], [aria-label="Ads"], [role="dialog"] {
           display: none !important;
         }
+        /* ETERNAL Brand Header */
         form[role="search"] {
           display: flex !important;
+          flex-direction: column !important;
           align-items: center !important;
+          width: 100% !important;
         }
         form[role="search"]::before {
           content: "ETERNAL";
+          display: block;
           font-weight: 800;
-          letter-spacing: 5px;
-          font-size: 16px;
+          letter-spacing: 8px;
+          font-size: 28px;
           background: linear-gradient(135deg, #fefce8, #fde047);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
-          margin-right: 18px;
-          white-space: nowrap;
+          margin-bottom: 18px;
+          text-align: center;
         }
+        /* Search Input Pill */
         .RNNXgb {
           background: #0f2042 !important;
           border: 1px solid rgba(254, 240, 138, 0.45) !important;
           border-radius: 24px !important;
           box-shadow: none !important;
-          padding: 2px 12px !important;
+          padding: 4px 14px !important;
+          width: 100% !important;
+          max-width: 584px !important;
         }
         .RNNXgb div, .SDkEP, .a4bIc {
           background: transparent !important;
@@ -73,6 +79,7 @@
           fill: #fef08a !important;
           color: #fef08a !important;
         }
+        /* Force ALL Buttons, Chips & Filter Tabs to Dark Blue with Bright Text */
         button, input[type="submit"], input[type="button"], [role="button"],
         g-raised-button, #hdtb-msb a, [role="navigation"] a, .nPDzT {
           background: #0f2042 !important;
@@ -86,6 +93,7 @@
           border-color: #fef08a !important;
           color: #fef08a !important;
         }
+        /* Result Cards & AI Overview */
         .g, .MjjYud, .hlcw0c, .ULSxyf, .kp-blk, .osrp-blk, [data-attrid],
         [jsname="N760b"], .related-question-pair {
           background: #0b1730 !important;
