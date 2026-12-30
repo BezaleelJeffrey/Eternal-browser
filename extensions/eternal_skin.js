@@ -1,5 +1,4 @@
 (function() {
-  // Apply skin to www.google.com (homepage + search), while leaving https://google.com untouched
   if (window.location.hostname !== 'www.google.com') return;
 
   const cleanTitle = () => {
@@ -35,26 +34,34 @@
         [id*="taw"], [id*="bottomads"], [aria-label="Ads"], [role="dialog"] {
           display: none !important;
         }
-        /* ETERNAL Brand Header */
+        /* Fix Search Header Spacing so it NEVER overlaps Filter Tabs */
+        #searchform, .sfbg {
+          position: relative !important;
+          height: auto !important;
+          padding-top: 14px !important;
+          padding-bottom: 12px !important;
+          z-index: 10 !important;
+        }
         form[role="search"] {
           display: flex !important;
           flex-direction: column !important;
           align-items: center !important;
           width: 100% !important;
+          margin-bottom: 8px !important;
         }
         form[role="search"]::before {
           content: "ETERNAL";
           display: block;
           font-weight: 800;
           letter-spacing: 8px;
-          font-size: 28px;
+          font-size: 24px;
           background: linear-gradient(135deg, #fefce8, #fde047);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
-          margin-bottom: 18px;
+          margin-bottom: 14px;
           text-align: center;
         }
-        /* Search Input Pill */
+        /* Centered Search Pill */
         .RNNXgb {
           background: #0f2042 !important;
           border: 1px solid rgba(254, 240, 138, 0.45) !important;
@@ -79,16 +86,28 @@
           fill: #fef08a !important;
           color: #fef08a !important;
         }
-        /* Force ALL Buttons, Chips & Filter Tabs to Dark Blue with Bright Text */
-        button, input[type="submit"], input[type="button"], [role="button"],
-        g-raised-button, #hdtb-msb a, [role="navigation"] a, .nPDzT {
+        /* Push Filter Bar Cleanly Below the Search Box */
+        #top_nav, #hdtb, #hdtb-msb {
+          position: relative !important;
+          top: 0 !important;
+          margin-top: 8px !important;
+          padding: 8px 16px !important;
+          clear: both !important;
+          background: #071024 !important;
+          border-bottom: 1px solid rgba(254, 240, 138, 0.14) !important;
+        }
+        /* Clean Buttons, Chips & Filter Tabs (Without Breaking Internal Dividers) */
+        button, input[type="submit"], input[type="button"],
+        #hdtb-msb a, [role="navigation"] a, .nPDzT {
           background: #0f2042 !important;
           background-color: #0f2042 !important;
           color: #fefce8 !important;
           border: 1px solid rgba(254, 240, 138, 0.25) !important;
           border-radius: 16px !important;
+          padding: 5px 12px !important;
+          margin: 2px 4px !important;
         }
-        button:hover, [role="button"]:hover, [role="navigation"] a:hover, [aria-selected="true"] {
+        button:hover, [role="navigation"] a:hover, [aria-selected="true"] {
           background: #183063 !important;
           border-color: #fef08a !important;
           color: #fef08a !important;
