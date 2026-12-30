@@ -7,7 +7,7 @@ from PyQt6.QtWebEngineCore import QWebEngineProfile, QWebEnginePage, QWebEngineS
 
 # Native C++ Blink Dark Mode + Low-RAM Flags (Cannot be blocked by Google CSP!)
 os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (
-    "--process-per-site "
+    "--process-per-site --disable-blink-features=AutomationControlled "
     "--disable-gpu-compositing "
     "--blink-settings=forceDarkModeEnabled=true,forceDarkModeInversionAlgorithm=4 "
     "--js-flags=--max-old-space-size=384 "
@@ -84,6 +84,13 @@ class EternalBrowser(QMainWindow):
 
         s = self.profile.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.DnsPrefetchEnabled, False)
+        stealth = QWebEngineScript()
+        stealth.setName("ChromeCompat")
+        stealth.setSourceCode("Object.defineProperty(navigator, 'webdriver', {get: () => undefined}); window.chrome = window.chrome || { runtime: {} };")
+        stealth.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
+        stealth.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
+        stealth.setRunsOnSubFrames(True)
+        self.profile.scripts().insert(stealth)
         self.load_ext(False)
 
         self.tabs = QTabWidget()
