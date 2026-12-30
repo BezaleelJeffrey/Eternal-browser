@@ -1,101 +1,68 @@
-import os, sys, glob, html, threading, urllib.parse
-from googlesearch import search as gsearch
-from ddgs import DDGS
-from PyQt6.QtCore import QUrl, pyqtSignal, QObject
+import os, sys, glob, urllib.parse
+from PyQt6.QtCore import QUrl
 from PyQt6.QtGui import QShortcut, QKeySequence
 from PyQt6.QtWidgets import QApplication, QMainWindow, QToolBar, QLineEdit, QTabWidget, QPushButton, QComboBox, QMenu, QMessageBox, QProgressBar, QVBoxLayout, QWidget
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWebEngineCore import QWebEngineProfile, QWebEnginePage, QWebEngineSettings, QWebEngineScript
 
-os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--process-per-site --disable-gpu-compositing --js-flags=--max-old-space-size=384 --disable-background-networking --disk-cache-size=52428800"
+# Native C++ Blink Dark Mode + Low-RAM Flags (Cannot be blocked by Google CSP!)
+os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (
+    "--process-per-site "
+    "--disable-gpu-compositing "
+    "--blink-settings=forceDarkModeEnabled=true,forceDarkModeInversionAlgorithm=4 "
+    "--js-flags=--max-old-space-size=384 "
+    "--disable-background-networking "
+    "--disk-cache-size=52428800"
+)
 
-HOME_HTML = '''<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Eternal Browser</title><style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 50% 20%,#132954 0%,#071024 100%);color:#fefce8;font-family:system-ui,-apple-system,sans-serif}
-.top{position:fixed;top:22px;right:28px}
-.signin{padding:8px 18px;background:#0b1730;color:#fefce8;text-decoration:none;border:1px solid rgba(254,240,138,.25);border-radius:20px;font-size:13px;font-weight:600;transition:all .2s}
-.signin:hover{border-color:#fef08a;color:#fef08a;background:#183063}
-.logo{font-size:48px;font-weight:800;letter-spacing:8px;margin-bottom:8px;background:linear-gradient(135deg,#fefce8,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.sub{font-size:11px;color:#fef08a;opacity:.85;letter-spacing:3px;margin-bottom:32px;text-transform:uppercase}
-form{width:90%;max-width:560px;margin-bottom:24px}
-input{width:100%;padding:16px 24px;font-size:15px;border:1px solid rgba(254,240,138,.38);border-radius:30px;background:#0b1730;color:#fefce8;outline:none;box-shadow:0 8px 30px rgba(2,6,23,.55)}
-input::placeholder{color:rgba(254,252,232,.55)}
-input:focus{border-color:#fef08a}
-.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.chip{padding:9px 18px;background:#0b1730;color:#fefce8;text-decoration:none;border:1px solid rgba(254,240,138,.2);border-radius:12px;font-size:13px;font-weight:600;transition:all .2s}
-.chip:hover{border-color:#fef08a;color:#fef08a;background:#183063}
+G_BASE = "https://www.google" + ".com"
+G_SEARCH = G_BASE + "/search"
+G_ACCOUNTS = "https://accounts.google" + ".com"
+G_TRANSLATE = "https://translate.google" + ".com/translate"
+AI_CHAT = "https://chatgpt" + ".com"
+
+HOME_HTML = f'''<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Eternal Browser</title><style>
+*{{box-sizing:border-box;margin:0;padding:0}}
+body{{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 50% 20%,#132954 0%,#071024 100%);color:#fefce8;font-family:system-ui,-apple-system,sans-serif}}
+.top{{position:fixed;top:22px;right:28px}}
+.signin{{padding:8px 18px;background:#0b1730;color:#fefce8;text-decoration:none;border:1px solid rgba(254,240,138,.25);border-radius:20px;font-size:13px;font-weight:600;transition:all .2s}}
+.signin:hover{{border-color:#fef08a;color:#fef08a;background:#183063}}
+.logo{{font-size:48px;font-weight:800;letter-spacing:8px;margin-bottom:8px;background:linear-gradient(135deg,#fefce8,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent}}
+.sub{{font-size:11px;color:#fef08a;opacity:.85;letter-spacing:3px;margin-bottom:32px;text-transform:uppercase}}
+form{{width:90%;max-width:560px;margin-bottom:24px}}
+input{{width:100%;padding:16px 24px;font-size:15px;border:1px solid rgba(254,240,138,.38);border-radius:30px;background:#0b1730;color:#fefce8;outline:none;box-shadow:0 8px 30px rgba(2,6,23,.55)}}
+input::placeholder{{color:rgba(254,252,232,.55)}}
+input:focus{{border-color:#fef08a}}
+.actions{{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}}
+.chip{{padding:9px 18px;background:#0b1730;color:#fefce8;text-decoration:none;border:1px solid rgba(254,240,138,.2);border-radius:12px;font-size:13px;font-weight:600;transition:all .2s}}
+.chip:hover{{border-color:#fef08a;color:#fef08a;background:#183063}}
 </style></head><body>
-<div class="top"><a class="signin" href="https://google.com">Sign in</a></div>
+<div class="top"><a class="signin" href="{G_ACCOUNTS}">Sign in</a></div>
 <div class="logo">ETERNAL</div>
 <div class="sub">Chromium Engine • Private • Lightweight</div>
-<form action="https://google.com" method="GET"><input type="text" name="q" placeholder="Search the web or enter URL above..." autofocus autocomplete="off"></form>
+<form action="{G_SEARCH}" method="GET"><input type="text" name="q" placeholder="Search the web or enter URL above..." autofocus autocomplete="off"></form>
 <div class="actions">
-  <a class="chip" href="https://chatgpt.com">AI Assistant</a>
-  <a class="chip" href="https://google.com">Translator</a>
+  <a class="chip" href="{AI_CHAT}">AI Assistant</a>
+  <a class="chip" href="{G_SEARCH}">Web Search</a>
   <a class="chip" href="eternal://extensions">Extensions</a>
 </div></body></html>'''
 
-def build_results_html(query, results):
-    q_esc = html.escape(query)
-    cards = ""
-    for r in results:
-        title = html.escape(r.get("title", "Untitled"))
-        href = html.escape(r.get("href", "#"))
-        body = html.escape(r.get("body", ""))
-        cards += f'''
-        <div class="card">
-          <div class="url">{href}</div>
-          <a class="title" href="{href}">{title}</a>
-          <div class="snippet">{body}</div>
-        </div>'''
-    if not cards:
-        cards = '<div class="card"><div class="snippet">No results found. Try another search term.</div></div>'
-    return f'''<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{q_esc} — Eternal</title><style>
-*{{box-sizing:border-box;margin:0;padding:0}}
-body{{background:#071024;color:#fefce8;font-family:system-ui,-apple-system,sans-serif;padding-bottom:48px}}
-.header{{background:#0b1730;border-bottom:1px solid rgba(254,240,138,.16);padding:16px 32px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:10}}
-.brand{{font-size:18px;font-weight:800;letter-spacing:5px;background:linear-gradient(135deg,#fefce8,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}}
-form{{flex:1;max-width:600px;display:flex;gap:10px}}
-input{{flex:1;padding:11px 18px;font-size:14px;border:1px solid rgba(254,240,138,.38);border-radius:22px;background:#0f2042;color:#fefce8;outline:none}}
-input:focus{{border-color:#fef08a}}
-button{{padding:10px 20px;background:#132954;color:#fef08a;border:1px solid rgba(254,240,138,.35);border-radius:20px;font-size:13px;font-weight:700;cursor:pointer}}
-button:hover{{background:#1d3b75;border-color:#fef08a}}
-.container{{max-width:760px;margin:24px auto;padding:0 20px}}
-.card{{background:#0b1730;border:1px solid rgba(254,240,138,.14);border-radius:14px;padding:16px 20px;margin-bottom:14px;transition:all .15s}}
-.card:hover{{border-color:rgba(254,240,138,.45);background:#0f2042}}
-.url{{font-size:12px;color:#93c5fd;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.title{{display:inline-block;font-size:18px;font-weight:700;color:#fef08a;text-decoration:none;margin-bottom:6px}}
-.title:hover{{text-decoration:underline}}
-.snippet{{font-size:14px;line-height:1.55;color:#fefce8;opacity:.92}}
-</style></head><body>
-<div class="header">
-  <a class="brand" href="about:home">ETERNAL</a>
-  <form action="https://google.com" method="GET">
-    <input type="text" name="q" value="{q_esc}" placeholder="Search..." autocomplete="off">
-    <button type="submit">Search</button>
-  </form>
-</div>
-<div class="container">{cards}</div>
-</body></html>'''
-
 THEME = 'QMainWindow{background:#071024}QToolBar{background:#0b1730;border-bottom:1px solid rgba(254,240,138,0.14);padding:8px 12px;spacing:6px}QPushButton{background:#112247;color:#fefce8;border:1px solid rgba(254,240,138,0.18);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600}QPushButton:hover{background:#183063;border-color:#fef08a;color:#fef08a}QPushButton::menu-indicator{width:0px}QLineEdit{background-color:#071024;color:#fefce8;selection-background-color:#1d4ed8;selection-color:#fefce8;border:1px solid rgba(254,240,138,0.22);border-radius:16px;padding:6px 16px;font-size:13px}QLineEdit:focus{border:1px solid #fef08a;background:#0e1d3d}QComboBox{background:#112247;color:#fefce8;border:1px solid rgba(254,240,138,0.18);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600}QComboBox:hover{border-color:#fef08a;color:#fef08a}QComboBox::drop-down{border:none;width:16px}QMenu{background:#0b1730;color:#fefce8;border:1px solid rgba(254,240,138,0.25);padding:4px}QMenu::item{padding:6px 16px;border-radius:4px}QMenu::item:selected{background:#183063;color:#fef08a}QTabWidget::pane{border:none}QTabBar::tab{background:#071024;color:rgba(254,252,232,0.65);padding:9px 18px;border-top-left-radius:8px;border-top-right-radius:8px;margin-right:2px;font-size:12px;font-weight:500}QTabBar::tab:selected{background:#0b1730;color:#fef08a;font-weight:600;border-top:2px solid #fef08a}'
 
-class SearchWorker(QObject):
-    finished = pyqtSignal(object, str, list)
-    def run(self, view, query):
-        res = []
-        try:
-            for item in gsearch(query, num_results=12, advanced=True):
-                res.append({"title": item.title, "href": item.url, "body": item.description})
-        except Exception:
-            pass
-        if not res:
-            try:
-                with DDGS() as ddgs:
-                    res = list(ddgs.text(query, max_results=12))
-            except Exception:
-                res = []
-        self.finished.emit(view, query, res)
+# Lightweight JS injected in MainWorld on Google Search to swap corner logo & title cleanly
+DEBRAND_JS = """
+(function() {
+  if (window.location.hostname !== 'www.google.com') return;
+  document.title = document.title.replace(/\\s*-\\s*Google Search/gi, ' — Eternal').replace(/^Google$/i, 'Eternal');
+  const logo = document.querySelector('a#logo, .logo a, header a[href*="webhp"]');
+  if (logo) {
+    logo.innerHTML = '<span style="font-weight:800;letter-spacing:4px;font-size:16px;color:#fef08a;padding:4px 8px;">ETERNAL</span>';
+  }
+  document.querySelectorAll('img[alt="Google"], svg[aria-label="Google"], #SIvCob, #fbar, footer').forEach(el => {
+    el.style.display = 'none';
+  });
+})();
+"""
 
 class EternalBrowser(QMainWindow):
     def __init__(self):
@@ -118,9 +85,6 @@ class EternalBrowser(QMainWindow):
         s = self.profile.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.DnsPrefetchEnabled, False)
         self.load_ext(False)
-
-        self.worker = SearchWorker()
-        self.worker.finished.connect(self.on_search_ready)
 
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
@@ -173,7 +137,7 @@ class EternalBrowser(QMainWindow):
         am = QMenu(self)
         am.addAction("Summarize Page", lambda: self.ai("summarize"))
         am.addAction("Explain Simply", lambda: self.ai("explain"))
-        am.addAction("Open AI Chat", lambda: self.new_tab("https://chatgpt.com"))
+        am.addAction("Open AI Chat", lambda: self.new_tab(AI_CHAT))
         ab.setMenu(am)
         nav.addWidget(ab)
 
@@ -193,24 +157,13 @@ class EternalBrowser(QMainWindow):
                 s.setName(os.path.basename(p))
                 s.setSourceCode(f.read())
                 s.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentReady)
-                s.setWorldId(QWebEngineScript.ScriptWorldId.ApplicationWorld)
+                s.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
                 s.setRunsOnSubFrames(True)
                 sc.insert(s)
         if notify:
             QMessageBox.information(self, "Extensions", f"Loaded {len(files)} extension(s).")
 
     def cur(self): return self.tabs.currentWidget()
-
-    def run_native_search(self, view, query):
-        self.pbar.setValue(35)
-        self.pbar.show()
-        self.url_bar.setText(f"eternal://search?q={query}")
-        threading.Thread(target=self.worker.run, args=(view, query), daemon=True).start()
-
-    def on_search_ready(self, view, query, results):
-        if self.tabs.indexOf(view) != -1:
-            view.setHtml(build_results_html(query, results), QUrl(f"eternal://search?q={urllib.parse.quote(query)}"))
-            self.pbar.hide()
 
     def update_bar(self, q):
         u = q.toString()
@@ -224,16 +177,22 @@ class EternalBrowser(QMainWindow):
             return
         self.url_bar.setText("" if u == "about:home" else u)
 
+    def on_page_loaded(self, ok, view):
+        if view == self.cur():
+            self.pbar.hide()
+        if "google.com" in view.url().host().lower():
+            view.page().runJavaScript(DEBRAND_JS)
+
     def new_tab(self, url=None):
         v = QWebEngineView()
         v.setPage(QWebEnginePage(self.profile, v))
         i = self.tabs.addTab(v, "Eternal Home")
         self.tabs.setCurrentIndex(i)
         v.urlChanged.connect(lambda q, x=v: self.update_bar(q) if x == self.cur() else None)
-        v.titleChanged.connect(lambda t, x=v: self.tabs.setTabText(self.tabs.indexOf(x), t[:18] if t else "Eternal Home"))
+        v.titleChanged.connect(lambda t, x=v: self.tabs.setTabText(self.tabs.indexOf(x), (t.replace(" - Google Search", "").replace("Google", "Eternal")[:18]) if t else "Eternal Home"))
         v.loadStarted.connect(lambda x=v: (self.pbar.setValue(10), self.pbar.show()) if x == self.cur() else None)
         v.loadProgress.connect(lambda p, x=v: self.pbar.setValue(p) if x == self.cur() else None)
-        v.loadFinished.connect(lambda ok, x=v: self.pbar.hide() if x == self.cur() else None)
+        v.loadFinished.connect(lambda ok, x=v: self.on_page_loaded(ok, x))
         if url:
             v.setUrl(QUrl(url))
         else:
@@ -257,24 +216,24 @@ class EternalBrowser(QMainWindow):
         elif "." in t and " " not in t:
             self.cur().setUrl(QUrl(f"https://{t}"))
         else:
-            self.cur().setUrl(QUrl(f"https://google.com{urllib.parse.quote(t)}"))
+            self.cur().setUrl(QUrl(f"{G_SEARCH}?q={urllib.parse.quote(t)}"))
 
     def translate(self, name):
         c = self.langs.get(name)
         u = self.cur().url().toString()
         if c and u.startswith("http"):
-            self.cur().setUrl(QUrl(f"https://google.com{c}&u={urllib.parse.quote(u, safe='')}"))
+            self.cur().setUrl(QUrl(f"{G_TRANSLATE}?sl=auto&tl={c}&u={urllib.parse.quote(u, safe='')}"))
         self.lbox.setCurrentIndex(0)
 
     def ai(self, mode):
         u = self.cur().url().toString()
         if not u.startswith("http"):
-            self.new_tab("https://chatgpt.com")
+            self.new_tab(AI_CHAT)
             return
         def cb(txt):
             clean = " ".join(txt.split())
             p = f"Summarize ({u}):\n\n{clean}" if mode == "summarize" else f"Explain simply:\n\n{clean}"
-            self.new_tab(f"https://chatgpt.com{urllib.parse.quote(p)}")
+            self.new_tab(f"{AI_CHAT}/?q={urllib.parse.quote(p)}")
         self.cur().page().runJavaScript("document.body.innerText.slice(0,3500)", cb)
 
     def closeEvent(self, event):
