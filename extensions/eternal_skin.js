@@ -1,17 +1,21 @@
 (function() {
-  if (!window.location.hostname.includes('google.')) return;
+  const host = window.location.hostname;
+  if (!host.includes('google.')) return;
 
-  const cleanDOM = () => {
+  // If on bare Google homepage without a search query, redirect to clean Eternal Home
+  if ((window.location.pathname === '/' || window.location.pathname === '/webhp') && !window.location.search.includes('q=')) {
+    window.location.replace('about:home');
+    return;
+  }
+
+  const cleanTitle = () => {
     if (document.title.includes('Google')) {
       document.title = document.title.replace(/\s*-\s*Google Search/gi, ' — Eternal').replace(/^Google$/i, 'Eternal');
     }
-    document.querySelectorAll('a#logo, .logo a, header a[href*="webhp"], header a[href*="/?"]').forEach(el => {
-      el.style.setProperty('display', 'none', 'important');
-    });
   };
 
   const applySkin = () => {
-    cleanDOM();
+    cleanTitle();
     if (!document.getElementById('eternal-custom-skin')) {
       const skin = document.createElement('style');
       skin.id = 'eternal-custom-skin';
@@ -26,46 +30,40 @@
           --mXZkqc: rgba(254, 240, 138, 0.2) !important;
         }
         html, body, #main, #cnt, #rcnt, #center_col, #rhs, #appbar, #top_nav,
-        .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff, .sBbKle, .o3j99 {
+        .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff {
           background: #071024 !important;
           background-color: #071024 !important;
           color: #fefce8 !important;
         }
-        /* Hide ALL Google Logos, Top Links (About/Store), Language Bar & Footer */
+        /* Hide Google Logos, Doodles, Promo Popups & Footer */
         #logo, .logo, a#logo, img[alt="Google"], svg[aria-label="Google"],
-        .k1zIA, .rSk4se, .jfN4p, .o3j99.LLD4me, .o3j99.n1xJcf, .o3j99.qarstb,
-        .o3j99.c93Gbe, #SIvCob, #gb, #fbar, #footcnt, footer,
+        .k1zIA, .rSk4se, .jfN4p, #gb, #fbar, #footcnt, footer,
         [id*="taw"], [id*="bottomads"], [aria-label="Ads"], [role="dialog"] {
           display: none !important;
         }
-        /* Center ETERNAL Logo Cleanly Above the Search Bar */
+        /* ETERNAL Brand Header */
         form[role="search"] {
           display: flex !important;
-          flex-direction: column !important;
           align-items: center !important;
-          width: 100% !important;
         }
         form[role="search"]::before {
           content: "ETERNAL";
-          display: block;
           font-weight: 800;
-          letter-spacing: 8px;
-          font-size: 36px;
+          letter-spacing: 5px;
+          font-size: 16px;
           background: linear-gradient(135deg, #fefce8, #fde047);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
-          margin-bottom: 24px;
-          text-align: center;
+          margin-right: 18px;
+          white-space: nowrap;
         }
-        /* Clean Centered Search Pill */
+        /* Search Input Pill */
         .RNNXgb {
           background: #0f2042 !important;
           border: 1px solid rgba(254, 240, 138, 0.45) !important;
-          border-radius: 26px !important;
-          box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35) !important;
-          padding: 4px 14px !important;
-          width: 100% !important;
-          max-width: 584px !important;
+          border-radius: 24px !important;
+          box-shadow: none !important;
+          padding: 2px 12px !important;
         }
         .RNNXgb div, .SDkEP, .a4bIc {
           background: transparent !important;
@@ -82,50 +80,17 @@
           fill: #fef08a !important;
           color: #fef08a !important;
         }
-        /* Fix White Pill Buttons Under Search Bar (Google Search / I'm Feeling Lucky) */
-        .FPdoLc, .lJ9FBc, center {
-          display: flex !important;
-          justify-content: center !important;
-          gap: 12px !important;
-          margin-top: 16px !important;
-        }
-        .FPdoLc input[type="submit"], .lJ9FBc input[type="submit"],
-        input[name="btnK"], input[name="btnI"], button[type="submit"] {
+        /* Force EVERY Button, Pill & Tab to Dark Blue with Bright Text */
+        button, input[type="submit"], input[type="button"], [role="button"],
+        g-raised-button, #hdtb-msb a, [role="navigation"] a, .nPDzT {
           background: #0f2042 !important;
           background-color: #0f2042 !important;
           color: #fefce8 !important;
-          border: 1px solid rgba(254, 240, 138, 0.3) !important;
-          border-radius: 20px !important;
-          padding: 8px 20px !important;
-          font-size: 13px !important;
-          font-weight: 600 !important;
-          cursor: pointer !important;
-          box-shadow: none !important;
-        }
-        .FPdoLc input[type="submit"]:hover, .lJ9FBc input[type="submit"]:hover,
-        input[name="btnK"]:hover, input[name="btnI"]:hover {
-          background: #183063 !important;
-          border-color: #fef08a !important;
-          color: #fef08a !important;
-        }
-        /* Filter Tabs on Search Results Page (All, Images, Videos, News) */
-        #hdtb-msb, [role="navigation"] [role="list"], .IUOThf {
-          background: #071024 !important;
-          border-bottom: 1px solid rgba(254, 240, 138, 0.14) !important;
-        }
-        #hdtb-msb a, #hdtb-msb div[role="tab"], [role="navigation"] a,
-        [role="navigation"] [role="button"], .hdtb-mitem a, .nPDzT {
-          background: #0b1730 !important;
-          color: #fefce8 !important;
-          border: 1px solid rgba(254, 240, 138, 0.18) !important;
+          border: 1px solid rgba(254, 240, 138, 0.25) !important;
           border-radius: 16px !important;
-          padding: 5px 12px !important;
-          margin-right: 6px !important;
-          text-decoration: none !important;
         }
-        #hdtb-msb a:hover, [role="navigation"] a:hover,
-        [aria-selected="true"], .hdtb-mitem.hdtb-msel {
-          background: #132954 !important;
+        button:hover, [role="button"]:hover, [role="navigation"] a:hover, [aria-selected="true"] {
+          background: #183063 !important;
           border-color: #fef08a !important;
           color: #fef08a !important;
         }
@@ -158,5 +123,8 @@
   } else {
     applySkin();
   }
-  window.addEventListener('load', cleanDOM);
+  const titleEl = document.querySelector('title');
+  if (titleEl) {
+    new MutationObserver(cleanTitle).observe(titleEl, { childList: true });
+  }
 })();

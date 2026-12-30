@@ -121,6 +121,8 @@ class EternalBrowser(QMainWindow):
             self.home()
             return
         if u == "about:home":
+            if self.cur().url().toString() == "about:home" and not self.cur().toPlainText():
+                self.cur().setHtml(HOME_HTML, QUrl("about:home"))
             self.url_bar.setText("")
         elif "google." in q.host().lower() and q.path() == "/search":
             term = urllib.parse.parse_qs(q.query()).get("q", [""])[0]
