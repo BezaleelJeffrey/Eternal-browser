@@ -174,6 +174,13 @@ class EternalBrowser(QMainWindow):
             self.new_tab(f"https://chatgpt.com{urllib.parse.quote(p)}")
         self.cur().page().runJavaScript("document.body.innerText.slice(0,3500)", cb)
 
+    def closeEvent(self, event):
+        while self.tabs.count() > 0:
+            w = self.tabs.widget(0)
+            self.tabs.removeTab(0)
+            w.deleteLater()
+        event.accept()
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     w = EternalBrowser()
