@@ -1,14 +1,18 @@
 (function() {
   if (!window.location.hostname.includes('google.')) return;
 
-  const cleanTitle = () => {
+  const cleanDOM = () => {
     if (document.title.includes('Google')) {
       document.title = document.title.replace(/\s*-\s*Google Search/gi, ' — Eternal').replace(/^Google$/i, 'Eternal');
     }
+    // Remove corner logo links & SVGs via JS without breaking the search box flex layout
+    document.querySelectorAll('a#logo, .logo a, header a[href*="webhp"], header a[href*="/?"]').forEach(el => {
+      el.style.setProperty('display', 'none', 'important');
+    });
   };
 
   const applySkin = () => {
-    cleanTitle();
+    cleanDOM();
     if (!document.getElementById('eternal-custom-skin')) {
       const skin = document.createElement('style');
       skin.id = 'eternal-custom-skin';
@@ -23,54 +27,82 @@
           --mXZkqc: rgba(254, 240, 138, 0.2) !important;
         }
         html, body, #main, #cnt, #rcnt, #center_col, #rhs, #appbar, #top_nav,
-        .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff {
+        .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff, .sBbKle {
           background: #071024 !important;
           background-color: #071024 !important;
           color: #fefce8 !important;
         }
-        /* Aggressively hide ALL Google corner logos, SVGs, doodles & banners */
-        #logo, .logo, a#logo, a.logo, a[title*="Google"], a[aria-label*="Google"],
-        img[alt*="Google"], svg[aria-label*="Google"], .k1zIA, .rSk4se, .jfN4p,
-        .o3j99.LLD4me, .o3j99.n1xJcf, form[role="search"] > div > a,
-        header a[href*="webhp"], header a[href*="/?"], #gb, #fbar, #footcnt,
+        /* Hide Google Logos, Doodles, Promo Popups & Footer */
+        #logo, .logo, a#logo, img[alt="Google"], svg[aria-label="Google"],
+        .k1zIA, .rSk4se, .jfN4p, #gb, #fbar, #footcnt,
         [id*="taw"], [id*="bottomads"], [aria-label="Ads"], [role="dialog"] {
           display: none !important;
-          visibility: hidden !important;
-          width: 0 !important;
-          height: 0 !important;
-          overflow: hidden !important;
         }
-        /* ETERNAL Brand Header */
+        /* Keep Search Form Flex Alignment Intact */
+        form[role="search"] {
+          display: flex !important;
+          align-items: center !important;
+        }
         form[role="search"]::before {
           content: "ETERNAL";
-          display: inline-block;
           font-weight: 800;
           letter-spacing: 5px;
           font-size: 16px;
           background: linear-gradient(135deg, #fefce8, #fde047);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
-          margin-right: 16px;
-          align-self: center;
+          margin-right: 18px;
+          white-space: nowrap;
         }
-        /* Search Input Pill */
-        .RNNXgb, .SDkEP, form[role="search"] > div > div {
+        /* Clean Pill Typing Bar (Without Breaking Inner Buttons) */
+        .RNNXgb {
           background: #0f2042 !important;
-          background-color: #0f2042 !important;
-          border: 1px solid rgba(254, 240, 138, 0.4) !important;
+          border: 1px solid rgba(254, 240, 138, 0.45) !important;
           border-radius: 24px !important;
+          box-shadow: none !important;
+          padding: 2px 12px !important;
+        }
+        .RNNXgb div, .SDkEP, .a4bIc {
+          background: transparent !important;
+          border: none !important;
           box-shadow: none !important;
         }
         textarea[name="q"], input[name="q"], .gLFyf {
           background: transparent !important;
           color: #fefce8 !important;
           caret-color: #fef08a !important;
+          font-size: 15px !important;
         }
-        /* Result Cards, People Also Ask, Knowledge Panels & AI Overview */
-        .g, .MjjYud, .hlcw0c, .ULSxyf, .kp-blk, .osrp-blk, [data-attrid],
-        [jsname="N760b"], [data-hveid] > div[class*="card"], .related-question-pair {
+        /* Search Bar Icons (Clear X, Mic, Lens, Magnifying Glass) */
+        .RNNXgb svg, .RNNXgb path {
+          fill: #fef08a !important;
+          color: #fef08a !important;
+        }
+        /* Filter Buttons Under Search Bar (All, Images, Videos, News, Tools) */
+        #hdtb-msb, [role="navigation"] [role="list"], .IUOThf {
+          background: #071024 !important;
+          border-bottom: 1px solid rgba(254, 240, 138, 0.14) !important;
+        }
+        #hdtb-msb a, #hdtb-msb div[role="tab"], [role="navigation"] a,
+        [role="navigation"] [role="button"], .hdtb-mitem a, .nPDzT {
           background: #0b1730 !important;
-          background-color: #0b1730 !important;
+          color: #fefce8 !important;
+          border: 1px solid rgba(254, 240, 138, 0.18) !important;
+          border-radius: 16px !important;
+          padding: 5px 12px !important;
+          margin-right: 6px !important;
+          text-decoration: none !important;
+        }
+        #hdtb-msb a:hover, [role="navigation"] a:hover,
+        [aria-selected="true"], .hdtb-mitem.hdtb-msel {
+          background: #132954 !important;
+          border-color: #fef08a !important;
+          color: #fef08a !important;
+        }
+        /* Result Cards & AI Overview */
+        .g, .MjjYud, .hlcw0c, .ULSxyf, .kp-blk, .osrp-blk, [data-attrid],
+        [jsname="N760b"], .related-question-pair {
+          background: #0b1730 !important;
           border: 1px solid rgba(254, 240, 138, 0.14) !important;
           border-radius: 14px !important;
           padding: 12px 16px !important;
@@ -96,8 +128,5 @@
   } else {
     applySkin();
   }
-  const titleEl = document.querySelector('title');
-  if (titleEl) {
-    new MutationObserver(cleanTitle).observe(titleEl, { childList: true });
-  }
+  window.addEventListener('load', cleanDOM);
 })();
