@@ -27,7 +27,7 @@
         --mXZkqc: rgba(254, 240, 138, 0.2) !important;
       }
       html, body, #main, #cnt, #rcnt, #center_col, #rhs, #appbar, #top_nav,
-      .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff, .o3j99 {
+      .sfbg, .yg51vc, .minidiv, header, footer, #search, #botstuff, .L3eUgb {
         background: #071024 !important;
         background-color: #071024 !important;
         color: #fefce8 !important;
@@ -60,11 +60,14 @@
       }
     `;
 
+    // Search Results Page (/search): ETERNAL sits inline to the left, zero overlap with filter bar
     const resultsCSS = `
       form[role="search"] {
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       form[role="search"]::before {
         content: "ETERNAL";
@@ -115,15 +118,17 @@
       }
     `;
 
+    // Bare Homepage (/): Hide About/Store header, India/Advertising footer, and 4 white pills
     const homeCSS = `
-      .o3j99.n1xJcf, .o3j99.c93Gbe, .FPdoLc, .lJ9FBc, center {
+      .L3eUgb > div:first-child, .L3eUgb > div:last-child,
+      .FPdoLc, .lJ9FBc, center, g-raised-button, [jsname="VlcLAe"], [jsname="aajZCb"] ~ div {
         display: none !important;
       }
       form[role="search"] {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
-        margin-top: 12vh !important;
+        margin-top: 16vh !important;
       }
       form[role="search"]::before {
         content: "ETERNAL";
